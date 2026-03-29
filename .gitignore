@@ -2,3 +2,16 @@
 target/
 dbt_packages/
 logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Image restoration app — ignore uploaded/processed files
+image-restoration/static/uploads/*
+image-restoration/static/results/*
+!image-restoration/static/uploads/.gitkeep
+!image-restoration/static/results/.gitkeep
