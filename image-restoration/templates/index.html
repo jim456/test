@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restauration d'Images</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="8" fill="#6c63ff"/>
+        <path d="M8 26 L14 16 L20 22 L24 17 L30 26Z" fill="white" opacity=".9"/>
+        <circle cx="23" cy="13" r="3" fill="#ffcc44"/>
+      </svg>
+      <span>PhotoRestore</span>
+    </div>
+    <p class="subtitle">Restauration d'images ancienne · Open Source</p>
+  </header>
+
+  <main>
+    <!-- ── Upload zone ── -->
+    <section class="card upload-section" id="uploadSection">
+      <h2>1. Charger une image</h2>
+      <div class="drop-zone" id="dropZone">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 12v28M20 24l12-12 12 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 44h40a4 4 0 014 4v2a4 4 0 01-4 4H12a4 4 0 01-4-4v-2a4 4 0 014-4z" fill="currentColor" opacity=".12"/>
+        </svg>
+        <p>Glissez-déposez une image ici</p>
+        <p class="hint">JPG · PNG · BMP · TIFF · WebP — max 20 Mo</p>
+        <label class="btn btn-outline" for="fileInput">Parcourir</label>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+    </section>
+
+    <!-- ── Preview + controls ── -->
+    <section class="card controls-section hidden" id="controlsSection">
+      <h2>2. Paramétrer la restauration</h2>
+
+      <div class="previews">
+        <div class="preview-block">
+          <span class="label">Original</span>
+          <img id="originalImg" alt="Original" />
+        </div>
+        <div class="preview-block">
+          <span class="label">Résultat</span>
+          <img id="resultImg" alt="Résultat" />
+          <div class="placeholder" id="resultPlaceholder">En attente du traitement…</div>
+        </div>
+      </div>
+
+      <!-- Steps accordion -->
+      <div class="steps">
+
+        <!-- Color -->
+        <details class="step-group" open>
+          <summary>
+            <label class="toggle">
+              <input type="checkbox" id="colorEnabled" checked />
+              <span></span>
+            </label>
+            <span class="step-title">Restauration des couleurs</span>
+            <span class="badge">CLAHE · Balance des blancs · Saturation</span>
+          </summary>
+          <div class="step-body">
+            <div class="param-row">
+              <label>Luminosite <span id="brightnessVal">1.0</span></label>
+              <input type="range" id="brightness" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </div>
+            <div class="param-row">
+              <label>Contraste <span id="contrastVal">1.2</span></label>
+              <input type="range" id="contrast" min="0.5" max="3.0" step="0.1" value="1.2" />
+            </div>
+            <div class="param-row">
+              <label>Saturation <span id="saturationVal">1.4</span></label>
+              <input type="range" id="saturation" min="0.0" max="3.0" step="0.1" value="1.4" />
+            </div>
+            <div class="param-row checks">
+              <label><input type="checkbox" id="autoWhiteBalance" checked /> Balance des blancs auto</label>
+              <label><input type="checkbox" id="clahe" checked /> CLAHE (contraste adaptatif)</label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Dust -->
+        <details class="step-group">
+          <summary>
+            <label class="toggle">
+              <input type="checkbox" id="dustEnabled" checked />
+              <span></span>
+            </label>
+            <span class="step-title">Suppression de la poussiere</span>
+            <span class="badge">Morphologie · Inpainting</span>
+          </summary>
+          <div class="step-body">
+            <div class="param-row">
+              <label>Taille max des grains <span id="dustSizeVal">3</span> px</label>
+              <input type="range" id="dustSize" min="1" max="10" step="1" value="3" />
+            </div>
+            <div class="param-row">
+              <label>Sensibilite <span id="dustSensVal">25</span></label>
+              <input type="range" id="dustSens" min="5" max="80" step="1" value="25" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Scratch -->
+        <details class="step-group">
+          <summary>
+            <label class="toggle">
+              <input type="checkbox" id="scratchEnabled" checked />
+              <span></span>
+            </label>
+            <span class="step-title">Suppression des rayures</span>
+            <span class="badge">Hough Lines · Inpainting TELEA</span>
+          </summary>
+          <div class="step-body">
+            <div class="param-row">
+              <label>Sensibilite bords <span id="scratchSensVal">30</span></label>
+              <input type="range" id="scratchSens" min="10" max="100" step="5" value="30" />
+            </div>
+            <div class="param-row">
+              <label>Longueur min <span id="scratchLenVal">40</span> px</label>
+              <input type="range" id="scratchLen" min="10" max="200" step="5" value="40" />
+            </div>
+            <div class="param-row">
+              <label>Epaisseur masque <span id="scratchThickVal">3</span> px</label>
+              <input type="range" id="scratchThick" min="1" max="10" step="1" value="3" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Recrop -->
+        <details class="step-group">
+          <summary>
+            <label class="toggle">
+              <input type="checkbox" id="recropEnabled" checked />
+              <span></span>
+            </label>
+            <span class="step-title">Recadrage intelligent</span>
+            <span class="badge">Détection bords · Deskew · Crop manuel</span>
+          </summary>
+          <div class="step-body">
+            <div class="param-row checks">
+              <label><input type="checkbox" id="autoDeskew" checked /> Correction de l'inclinaison</label>
+              <label><input type="checkbox" id="removeBorder" checked /> Supprimer les bordures noires/blanches</label>
+            </div>
+            <div class="param-row">
+              <label>Seuil bordure <span id="borderThreshVal">20</span></label>
+              <input type="range" id="borderThresh" min="5" max="60" step="1" value="20" />
+            </div>
+
+            <div class="manual-crop-section">
+              <label class="toggle-link" id="toggleManualCrop">
+                <input type="checkbox" id="manualCropEnabled" /> Activer le recadrage manuel
+              </label>
+              <div class="crop-inputs hidden" id="cropInputs">
+                <p class="hint">Cliquez sur l'image originale et faites glisser pour definir la zone.</p>
+                <div class="crop-fields">
+                  <label>X <input type="number" id="cropX" value="0" min="0" /></label>
+                  <label>Y <input type="number" id="cropY" value="0" min="0" /></label>
+                  <label>Largeur <input type="number" id="cropW" value="100" min="1" /></label>
+                  <label>Hauteur <input type="number" id="cropH" value="100" min="1" /></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+      </div><!-- /steps -->
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="processBtn">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 1 1 12 0 6 6 0 0 1-12 0z" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Restaurer
+        </button>
+        <button class="btn btn-success hidden" id="downloadBtn">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Telecharger
+        </button>
+        <button class="btn btn-outline" id="resetBtn">Nouvelle image</button>
+      </div>
+
+      <div id="progressBar" class="progress hidden">
+        <div class="progress-fill" id="progressFill"></div>
+        <span id="progressLabel">Traitement…</span>
+      </div>
+      <div id="errorMsg" class="error-msg hidden"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Bibliotheques open source : <strong>OpenCV</strong> · <strong>Pillow</strong> · <strong>scikit-image</strong> · <strong>NumPy</strong> · <strong>Flask</strong></p>
+  </footer>
+
+  <!-- Crop overlay canvas -->
+  <canvas id="cropCanvas" class="hidden"></canvas>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
